@@ -1,0 +1,59 @@
+# ---------- Java / Maven ----------
+target/
+build/
+out/
+*.class
+*.log
+*.jar
+*.war
+*.ear
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/timing.properties
+
+# ---------- IDE ----------
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+*.swp
+*.swo
+
+# ---------- 环境变量与密钥（绝不入库） ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+application-local.yml
+application-local.yaml
+application-local.properties
+secrets/
+
+# ---------- 本地数据与运行产物 ----------
+data/
+logs/
+tmp/
+*.db
+*.sqlite
+*.h2.db
+
+# ---------- Node / 前端（后续阶段可能用到） ----------
+node_modules/
+dist/
+.npm/
+
+# ---------- 操作系统 ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- 其他 ----------
+*.orig
+*.rej
