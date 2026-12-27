@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-- 阶段：**L01（准备与定位）**，仓库刚初始化，尚无业务代码
+- 阶段：**L01（准备与定位）**，已有最小 Spring Boot 工程与 `/api/health`
 - 计划开工：2026-12-28 ｜ 计划收尾：2027-06-27
 - 最新里程碑：无
 
@@ -48,9 +48,15 @@
 
 ## 如何启动
 
-> 待 L01 周二加入最小 Spring Boot 后补充。
+环境要求：JDK 17+（`JAVA_HOME` 必须指向 JDK 17，不要指向 JDK 8）、Maven（直接用项目自带的 Maven Wrapper `mvnw`，版本 3.10.2）、Git、IDEA；后续需要 Docker 或本地 MySQL/Redis。
 
-环境要求（L01 待办）：JDK 17+、Maven 3.9+、Git、IDEA；后续需要 Docker 或本地 MySQL/Redis。
+```bash
+cd backend
+./mvnw test        # 运行测试（Windows CMD/PowerShell 用 mvnw.cmd test）
+./mvnw spring-boot:run
+curl http://localhost:8578/api/health
+# {"status":"UP","timestamp":"..."}
+```
 
 ## 目录规划
 
@@ -62,7 +68,7 @@ ai-after-sales-assistant/
 ├── docs/                 # 设计文档、学习日志、周复盘、面试题库
 ├── kb/policies/          # 自造售后政策语料（示例数据）
 ├── eval/                 # RAG / Agent 评估集与报告
-└── src/                  # Spring Boot 源码（L01 周二起）
+└── backend/              # Spring Boot 后端（Maven 工程，包名 com.yaohuweiwin.aftersales）
 ```
 
 ## 文档
