@@ -5,30 +5,19 @@
 ## Java
 
 - `JAVA_HOME`（用户级）：`C:\Users\yaohuweiwin\.jdks\jbr-17.0.12`（系统级未设置）
-- 实际 JDK 版本：
-
-```
-> "%JAVA_HOME%\bin\java.exe" --version
-openjdk 17.0.12 2024-07-16
-OpenJDK Runtime Environment JBR-17.0.12+1-1207.37-nomod (build 17.0.12+1-1207.37)
-OpenJDK 64-Bit Server VM JBR-17.0.12+1-1207.37-nomod (build 17.0.12+1-1207.37, mixed mode, sharing)
-```
-
-- ⚠️ 直接运行 `java -version` 目前命中的是 **JDK 8**（不是 17）：
+- 实际 JDK 版本（已修复 PATH 顺序后复查）：
 
 ```
 > java -version
-java version "1.8.0_301"
-Java(TM) SE Runtime Environment (build 1.8.0_301-b09)
-Java HotSpot(TM) 64-Bit Server VM (build 25.301-b09, mixed mode)
+openjdk version "17.0.12" 2024-07-16
+OpenJDK Runtime Environment JBR-17.0.12+1-1207.37-nomod (build 17.0.12+1-1207.37)
+OpenJDK 64-Bit Server VM JBR-17.0.12+1-1207.37-nomod (build 17.0.12+1-1207.37, mixed mode, sharing)
 
 > where java
-C:\Program Files (x86)\Common Files\Oracle\Java\javapath\java.exe   ← PATH 中排在前面
 C:\Users\yaohuweiwin\.jdks\jbr-17.0.12\bin\java.exe
 ```
 
-  原因：Oracle 的 `javapath` 在 PATH 中排在 `%JAVA_HOME%\bin` 之前。`mvnw`/`mvn` 走 `JAVA_HOME`，所以构建用的是 JDK 17，不受影响。
-  待办：把 `%JAVA_HOME%\bin` 移到 PATH 中 `Oracle\Java\javapath` 之前（或删掉该条目），再复查 `java -version` 应输出 17.0.12。
+- 说明：最初系统 PATH 中 Oracle `javapath`（JDK 8）排在 `%JAVA_HOME%\bin` 之前，导致直接运行 `java -version` 显示 1.8.0.301；已把 `...\.jdks\jbr-17.0.12\bin` 移到 Oracle `javapath` 之前，2026-12-27 复查 `java -version` 已输出 17.0.12。`mvn`/`mvnw` 始终走 `JAVA_HOME`，不受 PATH 影响。
 
 ## Maven
 
@@ -85,7 +74,8 @@ Docker Compose version v5.8.1
 
 ## 注意事项（2026-12-27 并入主仓库时记录）
 
-- `JAVA_HOME` 已指向 JDK 17（`...\.jdks\jbr-17.0.12`）；仅 PATH 中 `java` 仍先命中 Oracle JDK 8，见上文 Java 一节。若 `JAVA_HOME` 被指回 JDK 8，`mvn test` 会报 "类文件具有错误的版本 61.0, 应为 52.0"。
+- `JAVA_HOME` 已指向 JDK 17（`...\.jdks\jbr-17.0.12`），系统 PATH 中 `jbr-17.0.12\bin` 也已排在 Oracle `javapath` 之前，`java`、`mvn`、`mvnw` 均使用 JDK 17。若 `JAVA_HOME` 被指回 JDK 8，`mvn test` 会报 "类文件具有错误的版本 61.0, 应为 52.0"。
+- Git 推送：全局已设置 `git config --global http.sslBackend schannel`（走 Windows 证书库）。本机 Steam++ 加速器运行时会占用 443 并把 `github.com` 劫持到 `127.0.0.1` 并签发自己的证书，Git 默认 OpenSSL CA 不信任会导致 `SSL certificate problem: unable to get local issuer certificate`；不推送时建议关闭 Steam++ 的 GitHub 加速。
 - 全局 Maven 为 3.6.3，项目内统一使用 Maven Wrapper：`backend/mvnw`（Maven 3.10.2）；`java-to-ai-daily-plan.md` / `README` 写的 Maven 3.9+ 与全局 3.6.3 不一致，以 wrapper 为准即可（或升级全局 Maven）。
 - Windows 默认平台编码 GBK，pom 已由 Spring Boot parent 固定源码 UTF-8，命令行输出乱码不影响构建。
 - Maven 仓库配置统一为：用户级 `C:\Users\yaohuweiwin\.m2\settings.xml`，本地仓库 `D:\Develop\maven-repository`（放 D 盘，不占 C 盘），镜像 `https://maven.aliyun.com/repository/public`（原全局 settings 里的 `http://maven.aliyun.com/nexus/...` 已废弃，且 Maven 3.8+ 默认拦截 HTTP 镜像，已改为 HTTPS）。
